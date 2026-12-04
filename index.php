@@ -355,7 +355,89 @@ if (isset($_REQUEST["act"]) && $_REQUEST["act"] == "del" && $id != "") {
                 <?= htmlspecialchars($mensagem) ?>
             </div>
         <?php endif; ?>
-
-        <div class="card">
+<div class="card">
             <h2><?= ($id != "") ? "Editar Aluno" : "Cadastrar Novo Aluno" ?></h2>
             <form action="?act=save" method="POST" name="form1">
+                <input type="hidden" name="id" value="<?= htmlspecialchars((string)$id) ?>" />
+                <div class="form-grid">
+                    <div class="campo grande">
+                        <label for="nome">Nome Completo</label>
+                        <input type="text" id="nome" name="nome" placeholder="Ex: Ana Silva" required value="<?= htmlspecialchars((string)$nome) ?>" />
+                    </div>
+
+                    <div class="campo">
+                        <label for="idade">Idade</label>
+                        <input type="number" id="idade" name="idade" placeholder="Ex: 28" value="<?= htmlspecialchars((string)$idade) ?>" />
+                    </div>
+
+                    <div class="campo">
+                        <label for="peso">Peso (kg)</label>
+                        <input type="text" id="peso" name="peso" placeholder="Ex: 75.5" value="<?= htmlspecialchars((string)$peso) ?>" />
+                    </div>
+
+                    <div class="campo">
+                        <label for="altura">Altura (m)</label>
+                        <input type="text" id="altura" name="altura" placeholder="Ex: 1.75" value="<?= htmlspecialchars((string)$altura) ?>" />
+                    </div>
+
+                    <div class="campo">
+                        <label for="objetivo">Objetivo</label>
+                        <input type="text" id="objetivo" name="objetivo" placeholder="Ex: Hipertrofia, Emagrecimento..." value="<?= htmlspecialchars((string)$objetivo) ?>" />
+                    </div>
+                </div>
+
+                <div class="botoes">
+                    <button type="submit" class="btn btn-salvar">Salvar Cadastro</button>
+                    <a href="index.php" class="btn btn-novo">Limpar / Novo</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Alunos Cadastrados</h2>
+            <div class="tabela-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th class="centro">Idade</th>
+                            <th class="centro">Peso (kg)</th>
+                            <th class="centro">Altura (m)</th>
+                            <th class="centro">IMC</th>
+                            <th>Objetivo</th>
+                            <th class="centro">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                        try {
+                            if (isset($conexao)) {
+                                $stmt = $conexao->prepare("SELECT id, Nome, idade, peso, altura, ROUND(peso / NULLIF(altura * altura, 0), 2) AS IMC, Objetivo FROM Academia");
+                                if ($stmt->execute()) {
+                                    while ($rs = $stmt->fetch(PDO::FETCH_OBJ)) {
+                                        echo "<tr>";
+                                        echo "<td><strong>" . htmlspecialchars($rs->Nome) . "</strong></td>";
+                                        echo "<td class='centro'>" . htmlspecialchars((string)$rs->idade) . "</td>";
+                                        echo "<td class='centro'>" . htmlspecialchars((string)$rs->peso) . "</td>";
+                                        echo "<td class='centro'>" . htmlspecialchars((string)$rs->altura) . "</td>";
+                                        echo "<td class='centro'><span class='badge-imc'>" . ($rs->IMC ?? '-') . "</span></td>";
+                                        echo "<td>" . htmlspecialchars((string)$rs->Objetivo) . "</td>";
+                                        echo "<td class='acoes'>
+                                                <a href='?act=upd&id={$rs->id}' class='btn-editar'>Alterar</a>
+                                                <a href='?act=del&id={$rs->id}' class='btn-excluir' onclick=\"return confirm('Deseja realmente excluir este aluno?')\">Excluir</a>
+                                              </td>";
+                                        echo "</tr>";
+                                    }
+                                }
+                            }
+                        } catch (PDOException $erro) {
+                            echo "<tr><td colspan='7'>Erro: " . htmlspecialchars($erro->getMessage()) . "</td></tr>";
+                        }
+                        ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
