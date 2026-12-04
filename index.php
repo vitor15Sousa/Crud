@@ -345,7 +345,8 @@ if (isset($_REQUEST["act"]) && $_REQUEST["act"] == "del" && $id != "") {
 </head>
 <body>
     <div class="container">
-        <header>
+        
+    <header>
             <h1>Sistema de Gestão - Academia</h1>
             <span>PHP + PDO + MySQL</span>
         </header>
